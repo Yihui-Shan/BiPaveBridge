@@ -1,1 +1,125 @@
-# BiPaveBridge
+
+## Data layout
+
+```text
+data/
+  train/
+    depth/
+      0001.png
+    intensity/
+      0001.png
+    mask/
+      0001.png
+  val/
+    depth/
+    intensity/
+    mask/
+  test/
+    depth/
+    intensity/
+    mask/      # optional at inference
+```
+
+Files are matched by filename stem. Inputs are treated as grayscale, resized while preserving aspect ratio, and cropped to 512×512.
+
+## Training
+
+```bash
+python train.py \
+  --data-root /path/to/data \
+  --vqgan /path/to/or-hf-id-of-vqmodel \
+  --out runs/bipavebridge \
+  --batch-size 8 \
+  --epochs 200 \
+  --lr 1e-4 \
+  --image-size 512 \
+  --train-steps 1000 \
+  --lambda-bg 0.1 \
+  --lambda-def 0.1 \
+  --alpha 2.0 \
+  --beta 1.0
+```
+
+
+```text
+k ~ Uniform{1,...,999}
+t = k / 1000
+z_t = (1-t) z_D + t z_I + sqrt(t(1-t)) epsilon
+```
+
+for `beta_t = 1`.
+
+## Inference
+
+```bash
+python sample.py \
+  --data-root /path/to/data \
+  --vqgan /path/to/or-hf-id-of-vqmodel \
+  --checkpoint runs/bipavebridge/epoch_0200.pt \
+  --steps 50 \
+  --direction both \
+  --out outputs
+```
+
+Add `--deterministic` to use posterior means instead of stochastic posterior samples.
+
+
+### Bridge state
+
+```text
+z_t = (1-gamma_t) z_D + gamma_t z_I + rho_t epsilon
+```
+
+For the paper's constant schedule `beta_t=1`:
+
+```text
+gamma_t = t
+rho_t^2 = t(1-t)
+```
+
+Implemented in `bipavebridge/bridge.py`.
+
+### Dual-head parameterization
+
+```text
+f_theta(z_t,t) = (Delta_theta, epsilon_theta)
+Delta = z_I - z_D
+```
+
+Endpoint reconstruction:
+
+```text
+z_D_hat = z_t - gamma_t Delta_theta - rho_t epsilon_theta
+z_I_hat = z_t + (1-gamma_t) Delta_theta - rho_t epsilon_theta
+```
+
+Implemented in `bipavebridge/model.py` and `bipavebridge/unet.py`.
+
+### Iterative endpoint estimation
+
+D→I:
+
+```text
+z_I_hat^(t) = z_t + (1-gamma_t)Delta_theta - rho_t epsilon_theta
+z_s ~ q(z_s | z_t, z_D, z_I_hat^(t)), s>t
+```
+
+I→D:
+
+```text
+z_D_hat^(t) = z_t - gamma_t Delta_theta - rho_t epsilon_theta
+z_s ~ q(z_s | z_t, z_D_hat^(t), z_I), s<t
+```
+
+Implemented in `sample_d2i()` / `sample_i2d()`.
+
+### Losses
+
+```text
+L_bridge = MSE(Delta_theta, Delta) + MSE(epsilon_theta, epsilon)
+L_end    = L1(z_D_hat,z_D) + L1(z_I_hat,z_I)
+L        = L_bridge + L_end + 0.1 L_bg + 0.1 L_def
+```
+
+The revised directional losses are implemented in `bipavebridge/losses.py` with `alpha=2`.
+
