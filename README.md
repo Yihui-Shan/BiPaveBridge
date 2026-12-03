@@ -125,3 +125,6 @@ The revised directional losses are implemented in `bipavebridge/losses.py` with 
 ### Downstream validation
 <img width="1413" height="1623" alt="segment" src="https://github.com/user-attachments/assets/9e8a20fc-ce17-4f49-9cdf-d8fb06e38d08" />
 <img width="788" height="504" alt="ScreenShot_2026-12-03_142731_829" src="https://github.com/user-attachments/assets/2aea3dd6-0b0d-4d72-9e5b-ece58ed5d1a0" />
+### Iterative Endpoint Estimation
+<img width="816" height="340" alt="ScreenShot_2026-12-03_154933_534" src="https://github.com/user-attachments/assets/82f6d794-ab2b-4e1c-9e98-fa9a0b4698c4" />
+Increasing the endpoint update frequency consistently improves translation quality in both directions. Compared with a fixed endpoint estimate, iterative refinement reduces accumulated sampling errors and progressively improves PSNR and LPIPS. The gains become smaller when the update frequency is sufficiently high, indicating that the endpoint estimates gradually stabilize along the sampling trajectory. Updating the endpoint at every step achieves the best overall performance and is therefore adopted in the full model.
