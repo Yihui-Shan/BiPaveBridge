@@ -129,3 +129,7 @@ The revised directional losses are implemented in `bipavebridge/losses.py` with 
 ### Iterative Endpoint Estimation
 <img width="816" height="340" alt="ScreenShot_2026-12-03_154933_534" src="https://github.com/user-attachments/assets/82f6d794-ab2b-4e1c-9e98-fa9a0b4698c4" />
 Increasing the endpoint update frequency consistently improves translation quality in both directions. Compared with a fixed endpoint estimate, iterative refinement reduces accumulated sampling errors and progressively improves PSNR and LPIPS. The gains become smaller when the update frequency is sufficiently high, indicating that the endpoint estimates gradually stabilize along the sampling trajectory. Updating the endpoint at every step achieves the best overall performance and is therefore adopted in the full model.
+
+### Sensitivity
+<img width="775" height="545" alt="ScreenShot_2026-12-03_155904_864" src="https://github.com/user-attachments/assets/cdeabdd9-151e-4dad-9d83-4b1f1756e419" />
+We independently vary while fixing the other to 0.1. As shown in Table, \(\lambda_{\rm bg}\) mainly affects D\(\rightarrow\)I, whereas \(\lambda_{\rm def}\) primarily influences I\(\rightarrow\)D. Both regularizers achieve the best overall performance around 0.1, which is used as the default setting.
