@@ -122,6 +122,6 @@ L        = L_bridge + L_end + 0.1 L_bg + 0.1 L_def
 ```
 
 The revised directional losses are implemented in `bipavebridge/losses.py` with `alpha=2`.
-
+### Downstream validation
 <img width="1413" height="1623" alt="segment" src="https://github.com/user-attachments/assets/9e8a20fc-ce17-4f49-9cdf-d8fb06e38d08" />
 <img width="788" height="504" alt="ScreenShot_2026-12-03_142731_829" src="https://github.com/user-attachments/assets/2aea3dd6-0b0d-4d72-9e5b-ece58ed5d1a0" />
